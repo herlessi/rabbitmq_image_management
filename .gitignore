@@ -1,0 +1,27 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+.DS_Store
+*.log
+coverage/
+dist/
+build/
+# Docker
+*.pid
+*.seed
+*.tgz
+# VSCode
+.vscode/
+# OS
+Thumbs.db
+*.swp
+# Images
+upload_service/original_img/*
+upload_service/resize_img/*
+upload_service/thumb_img/*
+!upload_service/original_img/.gitkeep
+!upload_service/resize_img/.gitkeep
+!upload_service/thumb_img/.gitkeep

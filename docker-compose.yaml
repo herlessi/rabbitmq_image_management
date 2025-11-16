@@ -1,0 +1,81 @@
+services:
+  rabbitmq:
+    container_name: image_management_service
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  upload_service:
+    container_name: upload_service
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - rabbitmq
+    restart: unless-stopped
+    volumes:
+      - shared_data:/app/upload_service/original_img
+      - shared_data_resize:/app/upload_service/resize_img
+      - shared_data_thumb:/app/upload_service/thumb_img 
+
+  worker_resize_img:
+    container_name: worker_resize_img
+    build:
+      context: .
+      dockerfile: worker_resize_img.Dockerfile
+    depends_on:
+      - rabbitmq
+    restart: unless-stopped
+    volumes:
+      - shared_data:/app/upload_service/original_img
+      - shared_data_resize:/app/upload_service/resize_img
+      - shared_data_thumb:/app/upload_service/thumb_img
+
+
+  worker_thumb_image:
+    container_name: worker_thumb_image
+    build:
+      context: .
+      dockerfile: worker_thumb_image.Dockerfile
+    depends_on:
+      - rabbitmq
+    restart: unless-stopped
+    volumes:
+      - shared_data:/app/upload_service/original_img
+      - shared_data_resize:/app/upload_service/resize_img
+      - shared_data_thumb:/app/upload_service/thumb_img
+
+volumes:
+  shared_data:
+  shared_data_resize:
+  shared_data_thumb:
+  # shared_data:
+  #   driver: local
+  #   driver_opts:
+  #     type: none
+  #     device: /c/Users/.../volume_imageManagement/original_img
+  #     o: bind
+  # shared_data_resize:
+  #   driver: local
+  #   driver_opts:
+  #     type: none
+  #     device: /c/Users/.../volume_imageManagement/resize_img
+  #     o: bind
+  # shared_data_thumb:
+  #   driver: local
+  #   driver_opts:
+  #     type: none
+  #     device: /c/Users/.../volume_imageManagement/thumb_img
+  #     o: bind
